@@ -1,27 +1,32 @@
-# "The Fall That Slowed Down Time" — Original Script
+# Why Are Planes White?
 
-**Format**: 45 s (~116 words at ~2.7-3.0 words/s), 720x1280 @ 30 fps (1350 frames).
-**Topic**: The subjective slow-motion illusion during life-threatening free fall.
-**Scientific Facts & Sources**:
-- In 2007, neuroscientist David Eagleman conducted an experiment to test whether human time dilation during terrifying events is actual high-speed visual perception or a memory illusion.
-- Subjects were dropped backwards 150 feet (46 m) in free fall at 70 mph into a net suspended at the Zero Gravity Thrill City in Dallas, Texas.
-- Subjects wore a "perceptual chronometer" on their wrists with alternating numbers flashing at rates faster than the normal human critical flicker fusion threshold.
-- None of the subjects could read the digits during the fall, proving the visual cortex does not run at higher frames per second.
-- The amygdala triggers high-density memory storage under fear, making the event feel twice as long in retrospective recall. (Source: Eagleman et al., PLoS ONE 2007, "Does Time Really Slow Down during a Frightening Event?").
+## Facts & Sources
+- White paint reflects ~90% of sunlight vs ~10% for dark colours (NASA/aviation thermal studies).
+- Aircraft skin can reach 70°C+ in direct sun; white keeps it 30-40°C cooler, reducing thermal expansion stress.
+- Cracks, oil leaks, bird strikes, and dents show up clearly against a white surface — ground crews spot them in a walk-around.
+- A full paint job on a widebody (Boeing 777) weighs ~270 kg; white base coat alone is ~115 kg.
+- The white paint standard became near-universal by the 1960s when jet travel scaled up and maintenance costs dominated.
 
----
+## Script (~145 words, ~39 s at 3.7 w/s)
 
-## Narration Script
+A fully loaded Boeing 777 weighs 350 tonnes.
+Two hundred and seventy of those kilograms... is just paint.
+So airlines thought hard about the colour.
 
-If you fall off a tower, your brain thinks you entered The Matrix.
-In 2007, scientists dropped volunteers a hundred and fifty feet into free fall.
-While falling at seventy miles an hour, they stared at wristwatches flashing numbers.
-If panic actually slowed down time, reading them would be easy.
-Nobody could read a single one.
-Luckily, the net caught them.
-Unluckily, their brains were lying.
-Panic does not speed up your eyes.
-Instead, terror triggers an emergency memory dump, recording every tiny detail without compression.
-When you land, your brain unzips that massive file and assumes the fall lasted ten seconds.
-The world never slowed down.
-You just took five times longer to remember screaming.
+In the 1950s, some planes were painted dark.
+They looked sleek on the tarmac.
+But in direct sun, the aluminium skin hit seventy degrees.
+Metal expands. Rivets loosen. Fatigue cracks early.
+
+White reflects ninety percent of sunlight.
+The same plane, thirty degrees cooler.
+Longer between inspections. Fewer stress fractures.
+
+Luckily, white has a second trick.
+Every scratch, oil streak, and dent shows up instantly.
+Ground crews spot damage in one walk-around.
+On a dark plane, you would need a torch.
+
+So the whole industry quietly agreed.
+Not by regulation. Just by maths.
+The cheapest colour to own... turned out to be no colour at all.
