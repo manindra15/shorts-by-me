@@ -6,31 +6,34 @@ import subprocess
 import edge_tts
 
 VOICE = "en-US-ChristopherNeural"
-OUTPUT_DIR = "/root/agyrepo/voice"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUTPUT_DIR = os.path.join(ROOT, "voice")
 MP3_FILE = os.path.join(OUTPUT_DIR, "voice_raw.mp3")
 WAV_FILE = os.path.join(OUTPUT_DIR, "voice.wav")
 WORDS_FILE = os.path.join(OUTPUT_DIR, "words.json")
 
-SCRIPT_TEXT = """If you fall off a tower, your brain thinks you entered The Matrix.
-In 2007, scientists dropped volunteers a hundred and fifty feet into free fall.
-While falling at seventy miles an hour, they stared at wristwatches flashing numbers.
-If panic actually slowed down time, reading them would be easy.
-Nobody could read a single one.
-Luckily, the net caught them.
-Unluckily, their brains were lying.
-Panic does not speed up your eyes.
-Instead, terror triggers an emergency memory dump, recording every tiny detail without compression.
-When you land, your brain unzips that massive file and assumes the fall lasted ten seconds.
-The world never slowed down.
-You just took five times longer to remember screaming."""
+SCRIPT_TEXT = (
+    "A Boeing 777 weighs 350 tonnes, and 270 kilograms of that is just paint. "
+    "In the 1950s, some planes were painted dark and looked sleek on the tarmac. "
+    "But in direct sun, the aluminium skin hit seventy degrees. "
+    "Metal expands, rivets loosen, and fatigue cracks early. "
+    "White reflects ninety percent of sunlight, keeping the plane thirty degrees cooler. "
+    "Fewer stress fractures, and longer between inspections. "
+    "Luckily, white has a second trick. "
+    "Every scratch, oil streak, and dent shows up instantly in one walk-around. "
+    "On a dark plane, you would need a torch. "
+    "So the whole industry quietly agreed, not by regulation, just by maths. "
+    "The cheapest colour to own turned out to be no colour at all."
+)
+
 
 async def generate():
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    c = edge_tts.Communicate(SCRIPT_TEXT, VOICE, rate="+20%")
-    
+    c = edge_tts.Communicate(SCRIPT_TEXT, VOICE, rate="+38%")
+
     sentences = []
     audio_data = bytearray()
-    
+
     async for chunk in c.stream():
         if chunk["type"] == "audio":
             audio_data.extend(chunk["data"])
@@ -39,15 +42,15 @@ async def generate():
             e = (chunk["offset"] + chunk["duration"]) / 1e7
             txt = chunk["text"]
             sentences.append({"s": s, "e": e, "text": txt})
-            
+
     with open(MP3_FILE, "wb") as f:
         f.write(audio_data)
-        
+
     subprocess.run([
         "ffmpeg", "-y", "-i", MP3_FILE,
         "-ar", "48000", "-ac", "2", WAV_FILE
     ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    
+
     words = []
     for sent in sentences:
         s_time = sent["s"]
@@ -68,12 +71,16 @@ async def generate():
                 "e": round(w_end, 3)
             })
             curr = w_end
-            
+
     with open(WORDS_FILE, "w", encoding="utf-8") as f:
         json.dump(words, f, indent=2)
-        
+
+    if os.path.exists(MP3_FILE):
+        os.remove(MP3_FILE)
+
     print(f"Generated {len(words)} words in {sentences[-1]['e']:.2f}s.")
-    print(f"Total audio duration: {sentences[-1]['e']:.2f}s (Target: ~36s-38s for 40s short).")
+    print("Target: ~36s-39s for 40s short.")
+
 
 if __name__ == "__main__":
     asyncio.run(generate())

@@ -24,21 +24,18 @@ DUCK_DB = -3.0                   # music dip while the voice speaks (key = words
 # music level per section, LU relative to the voice in that section (after ducking); "+3 dB music" standard
 # (user standard: bed -10 instead of the old -13; sway/swing deliberately softer and warmer, rule/tourists leave room
 # for the hammer blows and the strolling footsteps)
-MUSIC_TARGET = {"hook": -9.5, "town": -10.5, "march": -10.0, "bounce": -10.0, "whistle": -9.5, "tension": -10.0,
-                "sway": -12.0, "swing": -11.5, "march2": -10.5, "rule": -11.5, "tourists": -11.0}
+MUSIC_TARGET = {
+    "hook": -9.5, "dark": -10.5, "heat": -10.0, "white": -10.0,
+    "trick": -10.5, "inspect": -10.5, "fleet": -11.0, "outro": -11.0,
+}
 
-# music rides (start, end, dB): keep the quiet sentence-final words on top; the band blooms again in the gap after them
-DIPS = [(3.5, 4.2, -3.0),
-        (18.5, 19.5, -2.0),
-        (27.0, 28.0, -3.0),
-        (41.0, 42.0, -3.0)] 
+DIPS = [(3.5, 4.2, -2.5), (12.5, 13.3, -2.5), (26.0, 27.0, -2.5)]
 
-# report sections = shots
 _s = lambda i: T.shot_t(i)
-REPORT = [("hook (1)", 0.0, _s(1)[1]), ("town (2)", *_s(2)), ("march (3)", *_s(3)), ("bounce (4-5)", _s(4)[0], _s(5)[1]),
-          ("whistle (6)", *_s(6)), ("groan (7)", *_s(7)), ("snap+fall (8)", *_s(8)), ("water (9-10)", _s(9)[0], _s(10)[1]),
-          ("sway (11)", *_s(11)), ("swing (12)", *_s(12)), ("march2 (13)", *_s(13)), ("rule (14)", *_s(14)),
-          ("tourists (15)", _s(15)[0], T.DUR)]
+REPORT = [
+    ("hook (1)", *_s(1)), ("dark (2)", *_s(2)), ("heat (3)", *_s(3)), ("white (4)", *_s(4)),
+    ("trick (5)", *_s(5)), ("inspect (6)", *_s(6)), ("fleet (7)", *_s(7)), ("outro (8)", _s(8)[0], T.DUR),
+]
 
 
 def log(*a):
@@ -99,26 +96,17 @@ def section_db(m_ducked, v):
     secs = music.SECTIONS
     gains = {}
     for name, a, b in secs:
-        if name == "dropout":
-            continue
         seg = slice(ns(a), ns(b))
         Lm, Lv = integrated(m_ducked[:, seg]), integrated(v[:, seg])
-        gains[name] = (Lv + MUSIC_TARGET[name] - Lm) if np.isfinite(Lm) else 0.0
-    gains["dropout"] = gains["tension"]          # the dead stop's hall tail decays at the tension level
-    # switch points: music is silent at the flash cut and at the end of the dropout, so those switch instantly
-    pts = []
-    for i, (name, a, b) in enumerate(secs):
-        pts.append((a, gains[name]))
+        gains[name] = (Lv + MUSIC_TARGET.get(name, -10.5) - Lm) if (np.isfinite(Lm) and np.isfinite(Lv)) else 0.0
+    pts = [(a, gains[name]) for name, a, _b in secs]
     curve = np.zeros(N)
     t = np.arange(N) / SR
-    for i, (a, g) in enumerate(pts):
-        a_eff = 30.7 if secs[i][0] == "sway" else a
-        curve[t >= a_eff] = g
-    # smooth the steps that fall inside music (0.4 s), keep the silent ones (flash, end of dropout) hard
+    for a, g in pts:
+        curve[t >= a] = g
     sm = ndimage.uniform_filter1d(curve, ns(0.4), mode="nearest")
     hard = np.zeros(N, bool)
-    for tb in (T.FLASH, 30.7):
-        hard[ns(tb - 0.25): ns(tb + 0.25)] = True
+    hard[ns(T.FLASH - 0.25): ns(T.FLASH + 0.25)] = True
     curve = np.where(hard, curve, sm)
     for a, b, db in DIPS:
         d = np.zeros(N)
