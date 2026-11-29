@@ -1,54 +1,95 @@
 ---
 name: cartoon-3d-short
-description: Make a ~40 s vertical cartoon story short (720x1280, 30 fps) in the "2D characters in a colourful 3D world" style (flat bean-head cartoon cards with ink outlines, painted 3D town, saturated sky, depth-of-field, gliding cameras, voice narration, synthesized SFX and march-style music), rendered with three.js inside Remotion on GitHub Actions. Proven on "The Bridge That Fell for a Song". Use when the user asks for a new story short in that cartoon 3D style, "like the bridge video", or says "use the cartoon short skill".
+description: Make a ~55-70 s vertical cartoon story short in the "2D characters in a colourful 3D world" style (flat bean-head cartoon cards with ink outlines, painted 3D town/world with black ink lines, saturated sky, depth-of-field backgrounds, gliding cameras, voice narration, synthesized SFX + march-style music), rendered with three.js inside Remotion. Proven on "The Bridge That Fell for a Song" (2026-10-31). Use when the user asks for another video "like the bridge video", "like the soldiers/bridge short", "in that cartoon 3D style", a history/science story short with cartoon characters in 3D, or says "use the cartoon short skill".
 ---
 
-# Cartoon 3D story short (three.js + Remotion, rendered on GitHub Actions)
+# Cartoon 3D story short (three.js + Remotion)
 
-This repo is set up for **Antigravity CLI (`agy`)** working from a phone (Termux). The phone never renders and never holds big files:
-you edit code and text, push, and GitHub Actions renders the video. The final MP4 is a GitHub artifact (or Release).
+Proven examples:
+- **The Bridge That Fell for a Song** (`templates/bridge/`): original 67 s short about the 1831 Broughton bridge and 74 soldiers marching in step (composition `BridgeShort`, 30 fps).
+- **Time Slowing in Free Fall** (`templates/fall/`): second example short adapted for ~40–45 s pacing.
+- **Starter Remotion project scaffold** (`templates/project/`): `package.json`, `tsconfig.json`, `remotion.config.ts`, `render.config.json`, `src/index.ts`, `src/Root.tsx`, `.github/workflows/` (`render.yml`, `stills.yml`), and `public/bridge/kenney/README.md`.
+- **Scripts** (`templates/scripts/`): `new-short.sh`, `gen_voice.py` (edge-tts + word timings), `bridge-stills.mjs`, `bridge_merge.py`, `bridge_shots.py`, `sbs_sheet.py`, `short_qa.py`.
+- **Style research** (`references/`): `STYLE_BIBLE.md`, `reports/*.md`, `frames/`, `sheets/`.
 
-## Defaults (change only if the user says so)
-- Output **720x1280, 30 fps, 40 s = 1200 frames** (`TOTAL = 1200` in `story.ts`, `totalFrames: 1200` in `render.config.json`).
-- Render on Actions only: software WebGL (`--gl=swangle`), 4 parallel chunks, then joined. Never run a full render on the phone.
-- Story, characters and voice are always original. The `references/` material is private style study: never publish it, never copy its scripts, characters or shots, never name the channel in a voice-over or description. `references/frames/` and `references/sheets/` are git-ignored, keep them that way.
-- No captions or labels in the video. English only. Voice: one steady tone. Jokes are researched real facts.
-- Mix: music +3 dB, SFX -6 dB, voice unchanged (`audio/mix.py`).
+The style reference is a channel studied privately (`references/`: STYLE_BIBLE.md, reports/*.md, frames/).
+- Those videos are private study material. Never upload, publish or send them.
+- Never copy their scripts, characters or shots. Story, characters and voice are always OUR OWN.
+- Never say the channel's name in a voice-over or description.
 
-## Repo map
-- `src/videos/bridge/`: the proven bridge short (world, characters, ink, lens blur, grade, story/camera). It is also the template.
-- `src/Root.tsx`: composition registry (720x1280).
-- `scripts/`: `new-short.sh`, `bridge-stills.mjs`, `short_qa.py`, `sbs_sheet.py`, `bridge_shots.py`.
-- `audio/`: synthesized SFX + march score + mix (bridge-specific `timeline.py` must be rewritten per story).
-- `voice/`: `voice.wav` + `words.json` for the current short.
-- `public/bridge/kenney/`: CC0 GLB props (see its README; missing files are skipped).
-- `render.config.json`: `composition`, `totalFrames`, `chunks`, `release`.
-- `.github/workflows/render.yml` (video) and `stills.yml` (single frames).
+User rules that apply:
+- No captions or labels in the video.
+- English only.
+- Voice: one steady tone.
+- Jokes are researched real facts.
+- Standard mix: music +3 dB, SFX -6 dB, voice unchanged.
+- Final export 2K vertical: 1440x2560, `--scale 1.3333`.
+- Opus max verifies every check.
+- Save after every step.
+- "Just do it" once the script is approved.
 
 ## Pipeline
-1. **Topic and facts.** One surprising true story with a physical cause and effect (visual), plus a simple everyday analogy. Put the facts with sources at the top of `SCRIPT.md`.
-2. **Script, ~150 words for 40 s** (~3.7 words/s). Beats (compress the bridge formula): Hook (the absurd fact in one line) > Setting (year, place) > Action (2-3 escalating beats) > Snap (the break) > Deadpan "Luckily ... / Unluckily ..." > Explanation (one physics idea via an everyday analogy) > Consequence (the rule it created) > Callback twist. Never describe on screen what the viewer already sees. See `templates/SCRIPT_example.md` (that one is 67 s).
-3. **Voice.** The user supplies or approves `voice/voice.wav` (free TTS or their own voice) and `voice/words.json` (word timings from any speech-to-text with word times; hand-fix them). Everything is timed to `words.json`. Commit both: CI builds the audio from them.
-4. **New short folder.** `bash scripts/new-short.sh <name>`, then follow its printed steps (register in `src/Root.tsx` at 720x1280, set `TOTAL = 1200` in `story.ts`, update `render.config.json`).
-5. **Shot plan in `story.ts`.** `SHOTS` (id, a/b frames, light day/golden, crowd mode, `tau`), `XFADE`, `FLASH_AT`, `CAMS` (per-shot keys `{f, dur?, cut?, s: f => {pos, look, fov, roll}}`), `KICKS`, `DOF`/`dofAt`, `FOREGROUND`. Every visual reaction lands 0-3 frames before its word.
-6. **World** (`lights.ts`, `shade.ts`, `build.ts`, `paint.ts`, `world.ts`): light presets, two-tone shading, town and Kenney props with sight-line culling, painted textures, sky shader, fog = horizon colour.
-7. **Characters** (`toon.ts`, `cast.ts`, `cardshade.ts`): Canvas2D `Pen` drawing API on a 600x1000 design canvas, bean heads, camera-facing billboards on the `NOINK` layer, crowds, blinks, walk cycles.
-8. **Post** (`Bridge.tsx`, `ink.ts`, `lensblur.ts`, `grade.ts`): ink > lens pre > lens main > bloom > NEUTRAL tone map > grade (MSAA 4). All pixel parameters scale with output height / 1920, so 720x1280 keeps the same look. The canvas follows the composition size (`useVideoConfig`).
-9. **Sound** (`audio/`): rewrite `timeline.py` (event table, `DUR = 40.0`) and the music sections in `mix.py` for the new story, then `python3 audio/mix.py` needs numpy + scipy and writes `audio/mix.wav` (48 kHz, exact length). The sound is locked to picture time: any later timing change means re-running it. CI runs `mix.py` itself when `voice/voice.wav` and `voice/words.json` are committed.
-10. **Look checks on Actions** (cheap, do these before any full render): Actions tab > **Stills** > Run workflow with e.g. `0,100,400`, open the JPEGs from the run's artifacts. Compare with the reference frames by eye (they live only on the user's machine, not in the repo).
-11. **Smoke test, then full render.**
-    - Commit with `[smoke]` in the message (or run **Render** with smoke = true): renders 30 frames, proves the toolchain.
-    - Full video: commit with `[render]` in the message, or run **Render** with smoke = false. Chunks render in parallel; `finish` joins them, adds `audio/mix.wav`, and uploads `final.mp4` as artifact `short-<run number>` (set `"release": true` in `render.config.json` to also create a GitHub Release).
-12. **Deliver.** Tell the user which run to open and the file size. If anything is wrong, fix, push, re-render only what changed.
+1. **Topic and facts.** Pick one surprising true story with a physical cause and effect (it should be visual), plus a simple everyday analogy that explains it.
+   - Write the facts with their source at the top of `SCRIPT.md`.
+2. **Script** (~3.7 words/s, 55-70 s). Beat formula from the bridge short:
+   - **Hook:** the absurd fact in one line ("Seventy-four soldiers knocked down an iron bridge just by walking across it.").
+   - **Setting:** year, place, pride.
+   - **Action:** escalation over three or four beats, each a little bigger.
+   - **Snap:** the moment it breaks.
+   - **Deadpan double line:** "Luckily ... / Unluckily ...".
+   - **Explanation:** one physics idea through an everyday analogy (the kid on a swing).
+   - **Consequence:** the rule it created.
+   - **Callback twist:** the ending.
+   - Never describe on screen what the viewer already sees.
+3. **Voice.** Record or generate `voice.wav`, then make its word timings `words.json` (any speech-to-text with word times).
+   - Quick automated option: use `templates/scripts/gen_voice.py` (uses `edge_tts` + `ffmpeg` to produce `voice.wav` and `words.json`; set `VOICE_DIR` env var or defaults to `voice/`).
+   - Hand-fix the word timings. Everything is timed to `words.json`.
+4. **New short & project setup.**
+   - If starting a brand-new Remotion project, copy `templates/project/` into your project root, copy `templates/bridge/` to `src/videos/bridge/`, copy `templates/audio/` to `audio/`, and copy `templates/scripts/` to `scripts/`, then `npm install`.
+   - For a new short inside an existing project, run `bash scripts/new-short.sh <name>` (or copy `templates/bridge/` to `src/videos/<name>/`), register the composition in `src/Root.tsx`, and rename it.
+   - `Bridge.tsx` uses `useVideoConfig()`, so the Three.js canvas automatically adapts to 720x1280, 1080x1920, or 1440x2560.
+   - `SHOTS`: id, a/b frames, light day/golden, crowd mode, `tau` story time.
+   - `XFADE`: crossfades at place/time changes.
+   - `FLASH_AT`: a white flash after the hook.
+   - `CAMS`: per-shot keys `{f, dur?, cut?, s: f => {pos, look, fov, roll}}`.
+   - `KICKS`: impact flip-shakes.
+   - `DOF`/`dofAt`: lens blur per beat.
+   - `FOREGROUND`: near framing props.
+   - Every visual reaction lands 0-3 frames before its word.
+5. **World.**
+   - `lights.ts`: LIGHTS plus the LOOK sky/river/cloud palette per light.
+   - `shade.ts`: two-tone shading and `untone()`.
+   - `build.ts`: town, houses and Kenney CC0 kit props, recoloured, with sight-line culling of anything blocking a camera.
+   - `paint.ts`: HD Canvas2D painted textures with seams painted in as dark tints.
+   - `world.ts`: sky shader, fog = horizon colour, river, per-frame posing, sun frozen per shot and camera-relative.
+6. **Characters.**
+   - `toon.ts`: the Canvas2D `Pen` drawing API, 600x1000 design canvas, soles at y = 975, bean heads, stick limbs, plum variable-width outline, face library.
+   - `cast.ts`: camera-facing billboards, crowds, effect cards, blinks, walk cycles. All billboards go on the `NOINK` layer.
+   - `cardshade.ts`: cards lit by the scene light, no emissive.
+7. **Post** (`Bridge.tsx` + `ink.ts` + `lensblur.ts` + `grade.ts`).
+   - Composer order: ink → lens pre → lens main → bloom → NEUTRAL tone map → grade (MSAA 4).
+   - Every pixel parameter scales with output height / 1920.
+8. **Sound** (`~/bridge-short/audio/`: timeline.py, sfx_gen.py, sfx.py, music.py, instruments.py, dsp.py, mix.py).
+   - Event table → synthesized SFX plus an original score ducked under the voice.
+   - Output: mix.wav (48 kHz, exact length), stems and cues.md.
+   - Lock the picture's time constants before the sound is made. Any later timing change means re-running the sound.
+9. **Look checks.** Run `node scripts/bridge-stills.mjs out/<name>/x_ 100,400 0.5`.
+   - Set `BRIDGE_ENTRY=src/sandboxes/<n>/index.tsx` to render a sandbox copy.
+   - Make side-by-sides against reference frames with `python scripts/sbs_sheet.py out.jpg --ours ... --ref ...`.
+   - Send them to an Opus max verifier: 1-3 images, a ≤200-word verdict.
+10. **Final render (local or GitHub Actions).**
+    - **Local 2K render:** `npx remotion render src/index.ts <Comp> out/<name>/video.mp4 --codec h264 --crf 16 --scale 1.3333`
+      - Mux with `-map 0:v:0 -map 1:a:0` (Remotion writes a silent audio track).
+      - QA: `python scripts/short_qa.py final.mp4 out/<name>/qa shots.json` checks every frame for black, white, frozen and pop frames, plus loudness and sheets.
+      - Fix anything it finds, then run a deep Opus audit.
+    - **Optional GitHub Actions cloud render** (from `templates/project/.github/workflows/`):
+      - Set `composition`, `totalFrames`, `chunks`, and `release` in `render.config.json`.
+      - Push with `[smoke]` (30 frames) or `[render]` (parallel chunked render + audio mux), or trigger `.github/workflows/stills.yml` / `render.yml` manually.
+      - Never commit `references/frames/` or `references/sheets/` to a public repo (they are git-ignored in `templates/project/.gitignore`).
+11. **Deliver.** SendUserFile the final mp4, update memory, write notes.
 
-## First-run checklist (the repo has not been run on CI yet)
-- The first smoke run may fail on package versions (`package.json` ranges are a best guess for the bridge code: Remotion 4.0.x, React 18, react-three-fiber 8, postprocessing 6, three 0.170). Read the log, fix versions, rerun. When green, commit `package-lock.json`.
-- If Chrome or WebGL errors appear, keep `--gl=swangle` and lower `--concurrency` to 1.
-- If the job runs long, raise `chunks` in `render.config.json` (more parallel jobs), keep each chunk under ~5 h.
-- Time the 30-frame smoke run; estimated chunk time = seconds per frame x frames per chunk.
-
-## Final look values (bridge after 4 verifier rounds; all in `src/videos/bridge/`)
-Start every new short from `src/videos/bridge/` (`bash scripts/new-short.sh <name>`): the look lives in these values, the
+## Final look values (bridge after 4 verifier rounds; all in `templates/bridge/`)
+Start every new short from `templates/bridge/` (copy to `src/videos/<name>/`): the look lives in these values, the
 story lives in story.ts / build.ts layout / cast.ts roles. Opus max scores at the end: colour day 7, golden 5-6,
 lighting 5-6, ink 6, textures 5-6, characters 7, depth 6-7, composition 6-7 (from 5/3/4/5/4/7/4/6 at the start).
 - **Light presets** (`lights.ts`, sun camera-relative and frozen per shot):
@@ -95,17 +136,31 @@ lighting 5-6, ink 6, textures 5-6, characters 7, depth 6-7, composition 6-7 (fro
   - Walk bob 3-7 %, lean 1-7°, planted feet.
   - Blinks every 0.5-2.3 s, lasting 4 f.
 
+## Look-match loop (how the bridge look was reached; reuse for any "make it look like X" pass)
+1. **Measure the reference first.** One analysis agent per topic (motion, depth, textures, characters, lighting, outlines, grade), each writing numbers, not adjectives, to `references/reports/<topic>.md`. Shared brief: `compare/CONTEXT.md`. Reports are the source of truth for every agent after.
+2. **Sandboxes, one owner per file.** Copy the project folder to `src/videos/<name>_{cam,world,mat,char,post}` with entries `src/sandboxes/<n>/index.tsx` (same `index.tsx` as main, only the import path changed). Ownership used for the bridge:
+   - cam: story.ts (camera keys, cuts, kicks, DOF table, foreground props)
+   - world: world.ts, lights.ts, shade.ts, grade.ts (sun, sky, fog, river, colour, grade)
+   - mat: paint.ts, build.ts (painted textures, buildings, props)
+   - char: toon.ts, cast.ts, cardshade.ts (character drawing, posing, card lighting, fx cards)
+   - post: ink.ts, Bridge.tsx, lensblur.ts (outline pass, composer, lens blur, bloom)
+   Agents only edit their own files in their own sandbox and render stills with `BRIDGE_ENTRY=src/sandboxes/<n>/index.tsx node scripts/bridge-stills.mjs out/<name>/<n>/x_ <frames> 0.5`.
+3. **Merge** with `python scripts/bridge_merge.py [cam,world,mat,char,post]` (backs main up to `backup/bridge_<time>/`, copies owned files only). Then `npx tsc --noEmit` (filter to the project folder), then **re-sync every sandbox from main** (`cp -f src/videos/<name>/* src/videos/<name>_<n>/`) before the next round.
+4. **Verify** with a fresh Opus max agent: side-by-side sheets (`python scripts/sbs_sheet.py out.jpg --ours a b --ref r1 r2`), score each area out of 10 (colour day / golden, lighting, ink, textures, characters, depth, composition) plus a numbered fix list with frame numbers. Map each fix to the file owner and resume that owner's agent with SendMessage (keeps its context). Bridge scores: round 1 5/3/4/5/4/7/4/6 → round 2 5/4/5/6/4/7/6/6 → round 3 see notes.
+5. Contracts between owners live in exported constants (e.g. `NOINK` layer from ink.ts, `dofAt`/`FOREGROUND` from story.ts, `LIGHTS`/`LOOK` from lights.ts). Changing a contract means telling every owner that reads it.
+
 ## Gotchas
-- Kenney nature-kit materials are teal: recolour them by material name in `build.ts`.
-- Cameras end up inside houses: the sight-line culler in `build.ts`/`world.ts` removes anything blocking a camera ray.
+- Kenney nature-kit materials are teal: recolour them by material name in build.ts.
+- Cameras end up inside houses: the sight-line culler in build.ts/world.ts removes anything blocking any camera ray.
 - Ink in the same merged effect pass as DOF gets overwritten. Ink must be its own pass before the blur.
-- Pixel-sized post parameters must scale with resolution (height / 1920). Do not use `--scale` to shrink: R3F clamps dpr to >= 1, so the buffer would stay full size. Set the composition size instead (`width={720} height={1280}`).
-- Remotion writes a silent audio track: CI renders with `--muted` and muxes `audio/mix.wav` (`-map 0:v:0 -map 1:a:0`).
+- Pixel-sized post parameters must scale with resolution: stills are at 0.5, the final at 1.333. R3F clamps dpr to ≥ 1, so `--scale 0.5` stills still render a 1080x1920 buffer.
+- **Disk:** every Remotion bundle copies `public/` (~1.3 GB) into `the temp folder\remotion-webpack-bundle-*` and never deletes it. 60+ GB filled the system drive during the bridge passes and a render died with ENOSPC. Always render with `export TEMP='<big drive>/remotion-tmp' TMP='<big drive>/remotion-tmp'` (bridge-stills.mjs sets it itself) and ask the user before deleting old bundle folders in the shared the temp folder (auto mode blocks the sweep). <big drive>/remotion-tmp fills too (~500 folders / 110 GB after the 4 bridge rounds): when a project is finished and nothing is rendering, delete its `remotion-webpack-bundle-*` and `puppeteer_dev_chrome_profile-*` folders there.
+- In JS strings write `"<big drive>/remotion-tmp"`, never `"<big drive>\remotion-tmp"` (`\r` becomes a carriage return).
+- Remotion writes a silent audio track: mux with `-map 0:v:0 -map 1:a:0`.
+- Sub-agents can't write report files in this harness: ask them for a ≤150-word final message and save it yourself to `out/<name>/<n>/REPORT.md`.
 - Scratch `.ts` files inside `out/` break `tsc`: name them `.txt`.
-- Film grain is OFF on purpose (reference has none, it quadruples the file size).
-- Each Remotion bundle copies `public/` into the temp folder: fine on CI (throwaway), keep `public/` small (only the GLBs you use).
-- Original author timings (1440x2560 at ~4 fps on a GPU PC) do not apply to CPU rendering; measure with the smoke run.
-- Windows-only things from the original skill (Opus verifier agents, SendUserFile, D: temp drives, sandbox merge script) were removed. Do the look checks yourself from stills and ask the user for a judgement.
+- 2K renders run ~4 fps (≈10 min for 67 s). Stills at 0.5 take 3-8 s each after a ~40 s bundle.
+- Film grain at 2.5 % made the 2K file 910 MB instead of ~250 MB and will turn to mush on YouTube; the reference has none. Keep it off.
 
 ## Readability traps the verifier caught (check every new prop/shot for these)
 - **A swing drawn as one rope that disappears behind the kid reads as a HANGING.** Always two ropes to a wide plank
